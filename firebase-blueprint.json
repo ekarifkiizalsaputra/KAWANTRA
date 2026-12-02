@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "Publication": {
+      "title": "Publication",
+      "description": "Editorial journal article, essay, or announcement published by KAWANTRA.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 180, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 12000 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readTimeMinutes": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "publishedDateLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "excerpt",
+        "body",
+        "coverImage",
+        "authorName",
+        "authorId",
+        "readTimeMinutes",
+        "featured",
+        "status",
+        "publishedDateLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Program": {
+      "title": "Program",
+      "description": "Collective exhibition, workshop, dialogue salon, or residency schedule.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "programType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "scheduleLabel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "capacityLabel": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "registrationOpen": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "programType",
+        "scheduleLabel",
+        "location",
+        "summary",
+        "coverImage",
+        "capacityLabel",
+        "registrationOpen",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Work": {
+      "title": "Work",
+      "description": "Curated artwork, collective design object, or cultural archive piece.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "creatorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "medium": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 12 },
+        "accessionCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "creatorName",
+        "medium",
+        "year",
+        "accessionCode",
+        "description",
+        "coverImage",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public brand narrative, hero copy, and gallery operational metadata.",
+      "type": "object",
+      "properties": {
+        "brandTitle": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "brandSubtitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "heroEyebrow": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroHeadline": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "heroDescription": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "manifestoTitle": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "manifestoBody": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "galleryHours": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "galleryLocation": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandTitle",
+        "brandSubtitle",
+        "logoUrl",
+        "heroEyebrow",
+        "heroHeadline",
+        "heroDescription",
+        "manifestoTitle",
+        "manifestoBody",
+        "galleryHours",
+        "galleryLocation",
+        "contactEmail",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Public visitor inquiry, collaboration request, or program registration message.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "topic",
+        "message",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized KAWANTRA administrator profile.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "editor"] },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publications/{publicationId}": {
+      "schema": { "$ref": "#/entities/Publication" },
+      "description": "Editorial publications managed by admins and publicly readable when published."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Exhibitions, workshops, and collective programs managed by admins and publicly readable when published."
+    },
+    "/works/{workId}": {
+      "schema": { "$ref": "#/entities/Work" },
+      "description": "Curated collective works and archive items."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public website copy and operational studio settings."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor collaboration inquiries isolated for admin triage."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator access control records."
+    }
+  }
+}

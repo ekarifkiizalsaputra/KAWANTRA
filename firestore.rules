@@ -1,0 +1,321 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'ekarifkiizalsaputra@gmail.com';
+    }
+
+    function isAdmin() {
+      return isAdminEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStatus(status) {
+      return status in ['draft', 'published', 'archived'];
+    }
+
+    function isValidInquiryStatus(status) {
+      return status in ['new', 'reviewed', 'resolved'];
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidPublication(data) {
+      return data.keys().hasAll([
+        'title', 'slug', 'category', 'excerpt', 'body', 'coverImage',
+        'authorName', 'authorId', 'readTimeMinutes', 'featured',
+        'status', 'publishedDateLabel', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'slug', 'category', 'excerpt', 'body', 'coverImage',
+        'authorName', 'authorId', 'readTimeMinutes', 'featured',
+        'status', 'publishedDateLabel', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 3 && data.title.size() <= 180
+      && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 180 && data.slug.matches('^[a-z0-9\\-]+$')
+      && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+      && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 400
+      && data.body is string && data.body.size() >= 20 && data.body.size() <= 12000
+      && data.coverImage is string && data.coverImage.size() <= 500
+      && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+      && isValidId(data.authorId)
+      && data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 120
+      && data.featured is bool
+      && data.status is string && isValidStatus(data.status)
+      && data.publishedDateLabel is string && data.publishedDateLabel.size() <= 60
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProgram(data) {
+      return data.keys().hasAll([
+        'title', 'programType', 'scheduleLabel', 'location', 'summary',
+        'coverImage', 'capacityLabel', 'registrationOpen', 'status',
+        'authorId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'programType', 'scheduleLabel', 'location', 'summary',
+        'coverImage', 'capacityLabel', 'registrationOpen', 'status',
+        'authorId', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+      && data.programType is string && data.programType.size() >= 2 && data.programType.size() <= 60
+      && data.scheduleLabel is string && data.scheduleLabel.size() >= 2 && data.scheduleLabel.size() <= 100
+      && data.location is string && data.location.size() >= 2 && data.location.size() <= 140
+      && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600
+      && data.coverImage is string && data.coverImage.size() <= 500
+      && data.capacityLabel is string && data.capacityLabel.size() <= 80
+      && data.registrationOpen is bool
+      && data.status is string && isValidStatus(data.status)
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWork(data) {
+      return data.keys().hasAll([
+        'title', 'creatorName', 'medium', 'year', 'accessionCode',
+        'description', 'coverImage', 'status', 'authorId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'creatorName', 'medium', 'year', 'accessionCode',
+        'description', 'coverImage', 'status', 'authorId', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+      && data.creatorName is string && data.creatorName.size() >= 2 && data.creatorName.size() <= 120
+      && data.medium is string && data.medium.size() >= 2 && data.medium.size() <= 120
+      && data.year is string && data.year.size() >= 4 && data.year.size() <= 12
+      && data.accessionCode is string && data.accessionCode.size() >= 2 && data.accessionCode.size() <= 40
+      && data.description is string && data.description.size() >= 10 && data.description.size() <= 1200
+      && data.coverImage is string && data.coverImage.size() <= 500
+      && data.status is string && isValidStatus(data.status)
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brandTitle', 'brandSubtitle', 'logoUrl', 'heroEyebrow', 'heroHeadline',
+        'heroDescription', 'manifestoTitle', 'manifestoBody',
+        'galleryHours', 'galleryLocation', 'contactEmail', 'updatedBy', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'brandTitle', 'brandSubtitle', 'logoUrl', 'heroEyebrow', 'heroHeadline',
+        'heroDescription', 'manifestoTitle', 'manifestoBody',
+        'galleryHours', 'galleryLocation', 'contactEmail', 'updatedBy', 'updatedAt'
+      ])
+      && data.brandTitle is string && data.brandTitle.size() >= 2 && data.brandTitle.size() <= 80
+      && data.brandSubtitle is string && data.brandSubtitle.size() >= 2 && data.brandSubtitle.size() <= 120
+      && data.logoUrl is string && data.logoUrl.size() >= 1 && data.logoUrl.size() <= 500
+      && data.heroEyebrow is string && data.heroEyebrow.size() >= 2 && data.heroEyebrow.size() <= 120
+      && data.heroHeadline is string && data.heroHeadline.size() >= 5 && data.heroHeadline.size() <= 200
+      && data.heroDescription is string && data.heroDescription.size() >= 10 && data.heroDescription.size() <= 600
+      && data.manifestoTitle is string && data.manifestoTitle.size() >= 3 && data.manifestoTitle.size() <= 160
+      && data.manifestoBody is string && data.manifestoBody.size() >= 20 && data.manifestoBody.size() <= 2000
+      && data.galleryHours is string && data.galleryHours.size() >= 2 && data.galleryHours.size() <= 120
+      && data.galleryLocation is string && data.galleryLocation.size() >= 2 && data.galleryLocation.size() <= 160
+      && data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 120
+      && isValidId(data.updatedBy)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'senderName', 'senderEmail', 'topic', 'message',
+        'status', 'adminNote', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'senderName', 'senderEmail', 'topic', 'message',
+        'status', 'adminNote', 'createdAt', 'updatedAt'
+      ])
+      && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+      && data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160
+      && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 80
+      && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+      && data.status is string && isValidInquiryStatus(data.status)
+      && data.adminNote is string && data.adminNote.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'addedBy', 'createdAt'])
+      && data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'createdAt'])
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.role is string && data.role in ['super_admin', 'editor']
+      && isValidId(data.addedBy)
+      && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /publications/{publicationId} {
+      allow get: if isValidId(publicationId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published'
+        || isAdminEmail()
+        || (isVerifiedUser() && resource.data.authorId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(publicationId)
+        && isValidPublication(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(publicationId)
+        && isValidPublication(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'excerpt', 'body', 'coverImage',
+          'authorName', 'readTimeMinutes', 'featured', 'status',
+          'publishedDateLabel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(publicationId) && isAdmin();
+    }
+
+    match /programs/{programId} {
+      allow get: if isValidId(programId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published'
+        || isAdminEmail()
+        || (isVerifiedUser() && resource.data.authorId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(programId)
+        && isValidProgram(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(programId)
+        && isValidProgram(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'programType', 'scheduleLabel', 'location', 'summary',
+          'coverImage', 'capacityLabel', 'registrationOpen', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(programId) && isAdmin();
+    }
+
+    match /works/{workId} {
+      allow get: if isValidId(workId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published'
+        || isAdminEmail()
+        || (isVerifiedUser() && resource.data.authorId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(workId)
+        && isValidWork(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(workId)
+        && isValidWork(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'creatorName', 'medium', 'year', 'accessionCode',
+          'description', 'coverImage', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(workId) && isAdmin();
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandTitle', 'brandSubtitle', 'logoUrl', 'heroEyebrow', 'heroHeadline',
+          'heroDescription', 'manifestoTitle', 'manifestoBody',
+          'galleryHours', 'galleryLocation', 'contactEmail', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdminEmail();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().topic == existing().topic
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isAdminEmail();
+      allow create: if isVerifiedUser()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdminEmail();
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isAdminEmail() && adminId != request.auth.uid;
+    }
+  }
+}
